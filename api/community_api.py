@@ -22,6 +22,7 @@ from sqlalchemy import inspect, text
 
 from __init__ import db
 from api.authorize import token_required
+from api.favorites_api import remove_event_favorites
 from model.event import Event
 from model.profile import ProfileSurvey
 from model.user import User
@@ -372,6 +373,7 @@ class EventDetailAPI(Resource):
         if event is None:
             return {"message": "Event not found"}, 404
         image_url = event.image_url
+        remove_event_favorites(event.id)  # nobody's "My saved" list keeps a deleted event
         db.session.delete(event)
         db.session.commit()
         remove_uploaded_image(image_url)
