@@ -27,6 +27,20 @@ class ProfileSurvey(db.Model):
     volunteer = db.Column(db.JSON, nullable=True, default=list)
     volunteer_availability = db.Column(db.JSON, nullable=True, default=list)
 
+    # Veterans Directory (api/directory_api.py). Branch and bio above are shared with the directory.
+    # Nothing here is shown to other members unless directory_listed is true, and the sections
+    # named in directory_hidden stay private even then.
+    first_name = db.Column(db.String(60), nullable=True)      # empty: taken from the account name
+    last_name = db.Column(db.String(60), nullable=True)
+    military_rank = db.Column(db.String(60), nullable=True)   # "rank" is a reserved word in MySQL
+    service_start = db.Column(db.Date, nullable=True)
+    service_end = db.Column(db.Date, nullable=True)           # empty: still serving
+    locations = db.Column(db.JSON, nullable=True, default=list)  # [{"kind": "base", "name": "Camp Pendleton"}]
+    eras = db.Column(db.JSON, nullable=True, default=list)       # ["Gulf War", "Iraq War"]
+    hobbies = db.Column(db.JSON, nullable=True, default=list)    # ["Fishing", "Woodworking"]
+    directory_listed = db.Column(db.Boolean, nullable=True, default=False)
+    directory_hidden = db.Column(db.JSON, nullable=True, default=list)  # e.g. ["bio", "locations"]
+
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
     user = db.relationship("User", backref=db.backref("profile_survey", uselist=False))

@@ -166,6 +166,17 @@ PROFILE_SURVEY_ADDED_COLUMNS = (
     ("connect_ok", "BOOLEAN"),
     ("volunteer", "JSON"),
     ("volunteer_availability", "JSON"),
+    # Veterans Directory (api/directory_api.py)
+    ("first_name", "VARCHAR(60)"),
+    ("last_name", "VARCHAR(60)"),
+    ("military_rank", "VARCHAR(60)"),
+    ("service_start", "DATE"),
+    ("service_end", "DATE"),
+    ("locations", "JSON"),
+    ("eras", "JSON"),
+    ("hobbies", "JSON"),
+    ("directory_listed", "BOOLEAN"),
+    ("directory_hidden", "JSON"),
 )
 
 

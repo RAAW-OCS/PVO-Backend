@@ -34,6 +34,7 @@ from hacks.joke import joke_api  # Import the joke API blueprint
 from api.post import post_api  # Import the social media post API
 from api.community_api import community_api, ensure_admin_accounts, ensure_profile_survey_columns
 from api.favorites_api import favorites_api
+from api.directory_api import directory_api
 #from api.announcement import announcement_api ##temporary revert
 
 # database Initialization functions
@@ -89,6 +90,7 @@ app.register_blueprint(joke_api)  # Register the joke API blueprint
 app.register_blueprint(post_api)  # Register the social media post API
 app.register_blueprint(community_api)
 app.register_blueprint(favorites_api)
+app.register_blueprint(directory_api)
 
 app.register_blueprint(veteran_api)
 app.register_blueprint(volunteer_api)
