@@ -61,6 +61,8 @@ from api.pvo_api import pvo_api
 # server only Views
 
 import os
+import tempfile
+from contextlib import contextmanager
 import requests
 
 # Load environment variables
@@ -374,9 +376,28 @@ app.cli.add_command(custom_cli)
 def generate_titanic_data():
     initTitanic()
 
+@contextmanager
+def one_worker_at_a_time():
+    """Let one server process at a time run the start-up database work below.
+
+    In Docker, gunicorn starts 5 workers together and each one runs this file. When an update
+    brings a new table or column, two workers could add it at the same moment: the second one
+    then crashes, and gunicorn shuts the whole server down ("Worker failed to boot"). With this
+    lock the others wait, and by their turn there is nothing left to add.
+    """
+    try:
+        import fcntl  # Linux and macOS. On Windows the development server is a single process.
+        lock = open(os.path.join(tempfile.gettempdir(), "pvo-backend-startup.lock"), "a")
+    except (ImportError, OSError):
+        yield
+        return
+    with lock:  # closing the file releases the lock
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
 # Keep the prescreener database ready for fresh local installs and deployments.
 create_tables()
-with app.app_context():
+with one_worker_at_a_time(), app.app_context():
     db.create_all()
     ensure_profile_survey_columns()
     # Administrators listed in .env as PVO_ADMINS=uid:password,uid:password
